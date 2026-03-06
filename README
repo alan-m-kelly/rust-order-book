@@ -1,0 +1,69 @@
+# Rust Order Book
+
+A simple price-time priority limit order book implemented in Rust.
+
+The implementation focuses on clarity, correctness, and deterministic behaviour while demonstrating the core mechanics used in trading system matching engines.
+
+The matching engine itself is intentionally **single-threaded** to keep the hot path deterministic and free from locking.  
+Order ingestion is demonstrated asynchronously using **Tokio channels**, allowing concurrent producers without introducing contention into the matching loop.
+
+---
+
+## Design Goals
+
+- Deterministic price-time priority matching
+- Clean ownership and data model
+- Efficient data structures
+- Readable, maintainable implementation
+- Good test coverage
+
+---
+
+## Architecture
+
+The order book stores price levels using:
+
+BTreeMap<Price, VecDeque<Order>>
+
+This provides:
+
+- **Sorted price levels** via `BTreeMap`
+- **FIFO order queues** per price level via `VecDeque`
+- Efficient **best bid / best ask** lookup
+- Deterministic **price-time priority**
+
+The async example demonstrates separating **order ingestion from matching**, allowing concurrent producers while keeping the matching loop simple and predictable.
+
+---
+
+## Features
+
+- FIFO price-time priority matching
+- Partial fills
+- Order cancellation
+- Tokio-based asynchronous order ingestion example
+- Unit and integration tests
+
+---
+
+## Running Tests
+
+cargo test
+
+---
+
+## Example
+
+Run the asynchronous matching engine example:
+
+cargo run --example async_engine
+
+---
+
+## Possible Extensions
+
+- Lock-free matching engine
+- Arena allocation for order storage
+- Multi-instrument support
+- Event stream / replay log
+- Benchmarking hot paths
